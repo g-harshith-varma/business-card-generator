@@ -1,6 +1,11 @@
-// Data Structure
-let cardData = {
-  name: "",
+
+const $ = (id) => document.getElementById(id);
+
+const STORAGE_DATA = "cardcraftHarshithData";
+const STORAGE_SETTINGS = "cardcraftHarshithSettings";
+
+const defaultData = {
+  name: "Harshith Varma",
   title: "",
   company: "",
   email: "",
@@ -8,489 +13,785 @@ let cardData = {
   address: "",
   website: "",
   logo: "",
-  custom: [],
+  custom: []
 };
 
-let settings = {
+const defaultSettings = {
   template: "minimalist",
   bgColor: "#ffffff",
-  textColor: "#000000",
-  accentColor: "#007bff",
-  font: "Roboto",
+  textColor: "#172033",
+  accentColor: "#2563eb",
+  font: "DM Sans",
   logoPos: "left",
   format: "png",
+  qr: "show"
 };
 
-// Initialize
+let cardData = { ...defaultData };
+let settings = { ...defaultSettings };
+
+// INITIALIZE
 document.addEventListener("DOMContentLoaded", () => {
   loadSavedData();
+  populateForm();
   setupEventListeners();
+  renderCustomFields();
   updatePreview();
-  setupCustomFields();
 });
 
-// Load saved data
+// LOAD SAVED DATA
 function loadSavedData() {
-  const savedData = localStorage.getItem("cardData");
-  const savedSettings = localStorage.getItem("cardSettings");
-  if (savedData) cardData = JSON.parse(savedData);
-  if (savedSettings) settings = JSON.parse(savedSettings);
+  try {
+    const savedData = JSON.parse(
+      localStorage.getItem(STORAGE_DATA) || "null"
+    );
 
-  // Populate form fields
-  Object.keys(cardData).forEach((key) => {
-    const input = document.getElementById(key);
-    if (input && key !== "custom" && key !== "logo") {
-      input.value = cardData[key];
+    const savedSettings = JSON.parse(
+      localStorage.getItem(STORAGE_SETTINGS) || "null"
+    );
+
+    if (savedData && typeof savedData === "object") {
+      cardData = { ...defaultData, ...savedData };
     }
-  });
+
+    if (savedSettings && typeof savedSettings === "object") {
+      settings = { ...defaultSettings, ...savedSettings };
+    }
+
+  } catch (error) {
+    console.warn("Saved CardCraft data could not be read.", error);
+  }
 }
 
-// Setup event listeners
+// POPULATE FORM
+function populateForm() {
+  [
+    "name",
+    "title",
+    "company",
+    "email",
+    "phone",
+    "address",
+    "website"
+  ].forEach((id) => {
+    $(id).value = cardData[id] || "";
+  });
+
+  $("template").value = settings.template;
+  $("font").value = settings.font;
+
+  $("bgColor").value = settings.bgColor;
+  $("textColor").value = settings.textColor;
+  $("accentColor").value = settings.accentColor;
+
+  $("qrToggle").value = settings.qr;
+
+  if (cardData.logo) {
+    $("logoHint").textContent =
+      "Logo uploaded. Choose another to replace it.";
+  }
+}
+
+// EVENT LISTENERS
 function setupEventListeners() {
-  // Form inputs
-  document.querySelectorAll('input:not([type="file"])').forEach((input) => {
-    input.addEventListener(
-      "input",
-      debounce((e) => {
-        cardData[e.target.id] = e.target.value;
-        saveData();
-        updatePreview();
-      }, 300)
-    );
+
+  // FORM INPUTS
+  [
+    "name",
+    "title",
+    "company",
+    "email",
+    "phone",
+    "address",
+    "website"
+  ].forEach((id) => {
+
+    $(id).addEventListener("input", () => {
+      cardData[id] = $(id).value.trim();
+
+      saveData();
+      updatePreview();
+    });
+
   });
 
-  // Logo upload
-  const logoInput = document.getElementById("logo");
-  const dropZone = document.getElementById("dropZone");
+  // TEMPLATE SELECTION
+  $("template").addEventListener("change", (event) => {
+    settings.template = event.target.value;
 
-  logoInput.addEventListener("change", handleLogoUpload);
-  dropZone.addEventListener("dragover", (e) => {
-    e.preventDefault();
-    dropZone.classList.add("dragover");
-  });
-  dropZone.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith("image/")) {
-      handleLogoUpload({ target: { files: [file] } });
-    }
-  });
-
-  // Customization controls
-  document.getElementById("template").addEventListener("change", (e) => {
-    settings.template = e.target.value;
     saveSettings();
     updatePreview();
   });
 
-  // Color pickers
+  // FONT SELECTION
+  $("font").addEventListener("change", (event) => {
+    settings.font = event.target.value;
+
+    saveSettings();
+    updatePreview();
+  });
+
+  // COLOR PICKERS
   ["bgColor", "textColor", "accentColor"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", (e) => {
-      settings[id] = e.target.value;
+
+    $(id).addEventListener("input", (event) => {
+      settings[id] = event.target.value;
+
       saveSettings();
       updatePreview();
     });
+
   });
 
-  // Download button
-  document
-    .getElementById("downloadBtn")
-    .addEventListener("click", downloadCard);
+  // QR CODE TOGGLE
+  $("qrToggle").addEventListener("change", (event) => {
+    settings.qr = event.target.value;
 
-  // Font selection
-  document.getElementById("font").addEventListener("change", (e) => {
-    settings.font = e.target.value;
     saveSettings();
     updatePreview();
   });
 
-  // Template selection
-  document.getElementById("template").addEventListener("change", (e) => {
-    settings.template = e.target.value;
-    // Auto-adjust colors based on template
-    switch (e.target.value) {
-      case "bold":
-        settings.textColor = "#ffffff";
-        settings.bgColor = "#1e1e1e";
-        break;
-      case "neon":
-        settings.textColor = "#ffffff";
-        settings.accentColor = "#00ff00";
-        break;
-    }
-    // Update color pickers
-    document.getElementById("textColor").value = settings.textColor;
-    document.getElementById("bgColor").value = settings.bgColor;
-    document.getElementById("accentColor").value = settings.accentColor;
-    saveSettings();
-    updatePreview();
-  });
-}
+  // CUSTOM FIELDS
+  $("addField").addEventListener("click", addCustomField);
 
-// Handle logo upload
-function handleLogoUpload(e) {
-  const file = e.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      cardData.logo = e.target.result;
-      saveData();
+  // LOGO UPLOAD
+  $("logo").addEventListener("change", handleLogoUpload);
+
+  $("removeLogo").addEventListener("click", removeLogo);
+
+  // DOWNLOAD
+  $("downloadBtn").addEventListener("click", downloadCard);
+
+  // COLOR PRESETS
+  document.querySelectorAll(".preset").forEach((button) => {
+
+    button.addEventListener("click", () => {
+      applyColorScheme(button.dataset.preset);
+    });
+
+  });
+
+  // LOGO ALIGNMENT
+  document.querySelectorAll(".position-btn").forEach((button) => {
+
+    button.addEventListener("click", () => {
+
+      settings.logoPos = button.dataset.position;
+
+      document.querySelectorAll(".position-btn").forEach((item) => {
+        item.classList.toggle("active", item === button);
+      });
+
+      saveSettings();
       updatePreview();
-    };
-    reader.readAsDataURL(file);
-  }
-}
 
-// Add QR code generation
-function generateQRCode(data) {
-  try {
-    const container = document.createElement("div");
-    const qr = new QRCode(container, {
-      text: data,
-      width: 64,
-      height: 64,
-      colorDark: settings.textColor,
-      colorLight: settings.bgColor === "#ffffff" ? "#ffffff" : "#f8f9fa",
-      correctLevel: QRCode.CorrectLevel.H,
-      quietZone: 2,
-      quietZoneColor: "transparent",
     });
 
-    // Add subtle pattern to QR code
-    const canvas = container.querySelector("canvas");
-    if (canvas) {
-      const ctx = canvas.getContext("2d");
-      ctx.globalCompositeOperation = "overlay";
-      const gradient = ctx.createLinearGradient(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-      );
-      gradient.addColorStop(0, `${settings.accentColor}22`);
-      gradient.addColorStop(1, "transparent");
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
+  });
 
-    return container.firstChild.toDataURL();
-  } catch (error) {
-    console.error("QR Code generation failed:", error);
-    return null;
-  }
-}
+  // DRAG AND DROP LOGO
+  const dropZone = $("dropZone");
 
-function formatUrl(url) {
-  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-}
+  ["dragenter", "dragover"].forEach((eventName) => {
 
-function updatePreview() {
-  const preview = document.getElementById("cardPreview");
-  preview.className = `template-${settings.template}`;
-  preview.style.fontFamily = settings.font;
-
-  // Generate QR code and prepare contact info
-  const contactInfo = `BEGIN:VCARD\nVERSION:3.0\nFN:${cardData.name}\nORG:${cardData.company}\nTEL:${cardData.phone}\nEMAIL:${cardData.email}\nURL:${cardData.website}\nEND:VCARD`;
-  const qrCodeURL = generateQRCode(contactInfo);
-
-  preview.innerHTML = `
-      <div class="card-content">
-          ${
-            cardData.logo
-              ? `
-              <div class="logo">
-                  <img src="${cardData.logo}" alt="Logo">
-              </div>
-          `
-              : ""
-          }
-          
-          <div class="main-info">
-              <h1 style="color: ${settings.textColor}">${
-    cardData.name || "Your Name"
-  }</h1>
-              <p class="title" style="color: ${settings.accentColor}">${
-    cardData.title || "Your Title"
-  }</p>
-              <p class="company">${cardData.company || "Company Name"}</p>
-          </div>
-
-          <div class="contact-info">
-              ${
-                cardData.email
-                  ? `
-                  <p title="${cardData.email}">
-                      <i class="fas fa-envelope"></i>
-                      <span>${cardData.email}</span>
-                  </p>
-              `
-                  : ""
-              }
-              ${
-                cardData.phone
-                  ? `
-                  <p title="${cardData.phone}">
-                      <i class="fas fa-phone"></i>
-                      <span>${cardData.phone}</span>
-                  </p>
-              `
-                  : ""
-              }
-              ${
-                cardData.address
-                  ? `
-                  <p title="${cardData.address}">
-                      <i class="fas fa-map-marker-alt"></i>
-                      <span>${cardData.address}</span>
-                  </p>
-              `
-                  : ""
-              }
-              ${
-                cardData.website
-                  ? `
-                  <p title="${cardData.website}">
-                      <i class="fas fa-globe"></i>
-                      <a href="${cardData.website}" target="_blank">${formatUrl(
-                      cardData.website
-                    )}</a>
-                  </p>
-              `
-                  : ""
-              }
-              ${getCustomFieldsHTML()}
-          </div>
-
-          ${
-            qrCodeURL
-              ? `
-              <div class="qr-code-container">
-                  <img src="${qrCodeURL}" alt="Contact QR Code" class="qr-code">
-                  <span class="qr-tooltip">Scan for contact</span>
-              </div>
-          `
-              : ""
-          }
-      </div>
-  `;
-}
-
-// Add helper function for custom fields HTML
-function getCustomFieldsHTML() {
-  return cardData.custom
-    .map((field) => {
-      let icon = "fa-star";
-      switch (field.type) {
-        case "link":
-          icon = "fa-link";
-          break;
-        case "social":
-          icon = "fa-share-alt";
-          break;
-      }
-      return `
-        <p class="custom-field-preview" title="${field.label}: ${field.value}">
-            <i class="fas ${icon}"></i>
-            ${
-              field.type === "link"
-                ? `<a href="${field.value}" target="_blank">${field.label}</a>`
-                : `<span>${field.label}: ${field.value}</span>`
-            }
-        </p>
-    `;
-    })
-    .join("");
-}
-
-// Add color scheme presets
-const colorSchemes = {
-  professional: { bg: "#ffffff", text: "#000000", accent: "#007bff" },
-  creative: { bg: "#2c3e50", text: "#ecf0f1", accent: "#e74c3c" },
-  elegant: { bg: "#f8f9fa", text: "#2c3e50", accent: "gold" },
-  modern: { bg: "#000000", text: "#ffffff", accent: "#00ff00" },
-};
-
-function applyColorScheme(scheme) {
-  const colors = colorSchemes[scheme];
-  settings.bgColor = colors.bg;
-  settings.textColor = colors.text;
-  settings.accentColor = colors.accent;
-  document.getElementById("bgColor").value = colors.bg;
-  document.getElementById("textColor").value = colors.text;
-  document.getElementById("accentColor").value = colors.accent;
-  saveSettings();
-  updatePreview();
-}
-
-// Show loading overlay during download
-function showLoadingOverlay() {
-  const overlay = document.createElement("div");
-  overlay.className = "loading-overlay";
-  overlay.innerHTML = '<div class="loading-spinner"></div>';
-  document.body.appendChild(overlay);
-  return overlay;
-}
-
-// Simplified download function for single side
-async function downloadCard() {
-  const overlay = showLoadingOverlay();
-  const preview = document.getElementById("cardPreview");
-  const format = document.getElementById("format").value;
-
-  try {
-    const canvas = await html2canvas(preview, {
-      scale: 3,
-      backgroundColor: settings.bgColor,
+    dropZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropZone.classList.add("dragover");
     });
 
-    // Download
-    const link = document.createElement("a");
-    if (format === "jpg") {
-      link.href = canvas.toDataURL("image/jpeg", 0.9);
-    } else {
-      link.href = canvas.toDataURL("image/png");
+  });
+
+  ["dragleave", "drop"].forEach((eventName) => {
+
+    dropZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropZone.classList.remove("dragover");
+    });
+
+  });
+
+  dropZone.addEventListener("drop", (event) => {
+
+    const file = event.dataTransfer.files[0];
+
+    if (file) {
+      readLogoFile(file);
     }
-    link.download = `business_card_${Date.now()}.${format}`;
-    link.click();
-    showDownloadSuccess();
-  } finally {
-    overlay.remove();
-  }
+
+  });
+
+  // RESTORE LOGO ALIGNMENT
+  document.querySelectorAll(".position-btn").forEach((button) => {
+    button.classList.toggle(
+      "active",
+      button.dataset.position === settings.logoPos
+    );
+  });
+
 }
 
-// Utility functions
-function debounce(func, wait) {
-  let timeout;
-  return function executedFunction(...args) {
-    const later = () => {
-      clearTimeout(timeout);
-      func(...args);
-    };
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-  };
-}
-
+// SAVE DATA
 function saveData() {
-  localStorage.setItem("cardData", JSON.stringify(cardData));
+  try {
+    localStorage.setItem(
+      STORAGE_DATA,
+      JSON.stringify(cardData)
+    );
+  } catch (error) {
+    console.warn("Could not save card data.", error);
+  }
 }
 
 function saveSettings() {
-  localStorage.setItem("cardSettings", JSON.stringify(settings));
+  localStorage.setItem(
+    STORAGE_SETTINGS,
+    JSON.stringify(settings)
+  );
 }
 
-function showDownloadSuccess() {
-  const notification = document.createElement("div");
-  notification.className = "success-notification";
-  notification.textContent = "Card Downloaded!";
-  document.body.appendChild(notification);
-  setTimeout(() => notification.remove(), 3000);
-}
+// LOGO UPLOAD
+function handleLogoUpload(event) {
 
-// Add custom fields functionality
-function setupCustomFields() {
-  const addFieldBtn = document.getElementById("addField");
-  const customFieldsContainer = document.getElementById("customFields");
+  const file = event.target.files &&
+    event.target.files[0];
 
-  addFieldBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Add Custom Field';
-
-  addFieldBtn.addEventListener("click", () => {
-    const fieldId = `custom-${Date.now()}`;
-    const fieldHTML = `
-          <div class="custom-field" id="${fieldId}">
-              <div class="custom-field-header">
-                  <input type="text" 
-                         class="custom-field-label" 
-                         placeholder="Field Label"
-                         aria-label="Custom field label">
-                  <button type="button" class="delete-field" aria-label="Delete field">
-                      <i class="fas fa-times"></i>
-                  </button>
-              </div>
-              <div class="custom-field-type">
-                  <button type="button" class="field-type active" data-type="text">
-                      <i class="fas fa-font"></i> Text
-                  </button>
-                  <button type="button" class="field-type" data-type="link">
-                      <i class="fas fa-link"></i> Link
-                  </button>
-                  <button type="button" class="field-type" data-type="social">
-                      <i class="fas fa-share-alt"></i> Social
-                  </button>
-              </div>
-              <input type="text" 
-                     class="custom-field-value" 
-                     placeholder="Field Value"
-                     aria-label="Custom field value">
-          </div>
-      `;
-
-    customFieldsContainer.insertAdjacentHTML("beforeend", fieldHTML);
-
-    // Setup new field event listeners
-    const newField = document.getElementById(fieldId);
-    setupCustomFieldListeners(newField);
-  });
-}
-
-function setupCustomFieldListeners(fieldElement) {
-  const typeButtons = fieldElement.querySelectorAll(".field-type");
-  const deleteBtn = fieldElement.querySelector(".delete-field");
-  const label = fieldElement.querySelector(".custom-field-label");
-  const value = fieldElement.querySelector(".custom-field-value");
-
-  // Type selection
-  typeButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      typeButtons.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      updateFieldType(value, btn.dataset.type);
-    });
-  });
-
-  // Delete field
-  deleteBtn.addEventListener("click", () => {
-    fieldElement.style.animation = "slideDown 0.3s ease-out reverse";
-    setTimeout(() => {
-      fieldElement.remove();
-      updatePreview();
-    }, 300);
-  });
-
-  // Update on input
-  [label, value].forEach((input) => {
-    input.addEventListener(
-      "input",
-      debounce(() => {
-        cardData.custom = getCustomFieldsData();
-        saveData();
-        updatePreview();
-      }, 300)
-    );
-  });
-}
-
-function updateFieldType(input, type) {
-  switch (type) {
-    case "link":
-      input.type = "url";
-      input.placeholder = "https://...";
-      break;
-    case "social":
-      input.type = "text";
-      input.placeholder = "@username";
-      break;
-    default:
-      input.type = "text";
-      input.placeholder = "Field Value";
+  if (file) {
+    readLogoFile(file);
   }
+
 }
 
-function getCustomFieldsData() {
-  const fields = document.querySelectorAll(".custom-field");
-  return Array.from(fields).map((field) => ({
-    label: field.querySelector(".custom-field-label").value,
-    value: field.querySelector(".custom-field-value").value,
-    type: field.querySelector(".field-type.active").dataset.type,
-  }));
+function readLogoFile(file) {
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please choose an image file.");
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert("Please choose a logo smaller than 2 MB.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = (event) => {
+
+    cardData.logo = event.target.result;
+
+    $("logoHint").textContent = file.name;
+
+    saveData();
+    updatePreview();
+
+  };
+
+  reader.readAsDataURL(file);
+
+}
+
+// REMOVE LOGO
+function removeLogo() {
+
+  cardData.logo = "";
+
+  $("logo").value = "";
+
+  $("logoHint").textContent =
+    "Drop an image here or browse your files";
+
+  saveData();
+  updatePreview();
+
+}
+
+// ADD CUSTOM FIELD
+function addCustomField() {
+
+  if (cardData.custom.length >= 6) {
+    alert("You can add up to 6 custom fields.");
+    return;
+  }
+
+  cardData.custom.push({
+    label: "",
+    value: "",
+    type: "text"
+  });
+
+  renderCustomFields();
+
+  saveData();
+
+}
+
+// RENDER CUSTOM FIELDS
+function renderCustomFields() {
+
+  const container = $("customFields");
+
+  container.innerHTML = "";
+
+  cardData.custom.forEach((field, index) => {
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "custom-field";
+    wrapper.dataset.index = index;
+
+    const header = document.createElement("div");
+
+    header.className = "custom-field-header";
+
+    const labelInput = document.createElement("input");
+
+    labelInput.type = "text";
+    labelInput.placeholder = "Field label (e.g. LinkedIn)";
+    labelInput.maxLength = 35;
+    labelInput.value = field.label || "";
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.type = "button";
+    deleteButton.className = "delete-field";
+    deleteButton.textContent = "×";
+
+    deleteButton.setAttribute(
+      "aria-label",
+      "Delete custom field"
+    );
+
+    deleteButton.addEventListener("click", () => {
+
+      cardData.custom.splice(index, 1);
+
+      saveData();
+      renderCustomFields();
+      updatePreview();
+
+    });
+
+    header.append(labelInput, deleteButton);
+
+    // FIELD TYPE BUTTONS
+    const typeRow = document.createElement("div");
+
+    typeRow.className = "custom-field-type";
+
+    ["text", "link", "social"].forEach((type) => {
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+
+      button.className =
+        "field-type" +
+        (field.type === type ? " active" : "");
+
+      button.textContent =
+        type[0].toUpperCase() + type.slice(1);
+
+      button.addEventListener("click", () => {
+
+        field.type = type;
+
+        renderCustomFields();
+        updatePreview();
+        saveData();
+
+      });
+
+      typeRow.appendChild(button);
+
+    });
+
+    // FIELD VALUE
+    const valueInput = document.createElement("input");
+
+    valueInput.type =
+      field.type === "link" ? "url" : "text";
+
+    valueInput.placeholder =
+      field.type === "social"
+        ? "@username"
+        : field.type === "link"
+          ? "https://..."
+          : "Field value";
+
+    valueInput.value = field.value || "";
+
+    labelInput.addEventListener("input", () => {
+
+      field.label = labelInput.value;
+
+      saveData();
+      updatePreview();
+
+    });
+
+    valueInput.addEventListener("input", () => {
+
+      field.value = valueInput.value;
+
+      saveData();
+      updatePreview();
+
+    });
+
+    wrapper.append(
+      header,
+      typeRow,
+      valueInput
+    );
+
+    container.appendChild(wrapper);
+
+  });
+
+}
+
+// COLOR PRESETS
+function applyColorScheme(name) {
+
+  const schemes = {
+
+    professional: {
+      bgColor: "#ffffff",
+      textColor: "#172033",
+      accentColor: "#2563eb"
+    },
+
+    creative: {
+      bgColor: "#26384c",
+      textColor: "#ffffff",
+      accentColor: "#e45d4b"
+    },
+
+    elegant: {
+      bgColor: "#faf7ef",
+      textColor: "#2d2b27",
+      accentColor: "#b99750"
+    },
+
+    modern: {
+      bgColor: "#111318",
+      textColor: "#ffffff",
+      accentColor: "#42d6a4"
+    }
+
+  };
+
+  const scheme = schemes[name];
+
+  if (!scheme) return;
+
+  Object.assign(settings, scheme);
+
+  $("bgColor").value = settings.bgColor;
+  $("textColor").value = settings.textColor;
+  $("accentColor").value = settings.accentColor;
+
+  saveSettings();
+  updatePreview();
+
+}
+
+// SAFE TEXT
+function safeText(value) {
+
+  return String(value || "").replace(
+    /[&<>"']/g,
+    (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]
+  );
+
+}
+
+// FORMAT WEBSITE
+function formatWebsite(value) {
+
+  return String(value || "")
+    .replace(/^https?:\/\/(www\.)?/i, "")
+    .replace(/\/$/, "");
+
+}
+
+// UPDATE LIVE PREVIEW
+function updatePreview() {
+
+  const preview = $("cardPreview");
+
+  preview.className =
+    `business-card template-${settings.template} logo-${settings.logoPos}`;
+
+  preview.style.setProperty("--card-bg", settings.bgColor);
+  preview.style.setProperty("--card-text", settings.textColor);
+  preview.style.setProperty("--card-accent", settings.accentColor);
+
+  preview.style.backgroundColor = settings.bgColor;
+  preview.style.color = settings.textColor;
+
+  preview.style.fontFamily =
+    `"${settings.font}", sans-serif`;
+
+  $("previewName").textContent =
+    cardData.name || "Harshith Varma";
+
+  $("previewTitle").textContent =
+    cardData.title || "Your professional title";
+
+  $("previewCompany").textContent =
+    (cardData.company || "YOUR COMPANY").toUpperCase();
+
+  // LOGO PREVIEW
+  const logo = $("previewLogo");
+
+  logo.innerHTML = cardData.logo
+    ? `<img src="${cardData.logo}" alt="Uploaded logo">`
+    : "<span>LOGO</span>";
+
+  // CONTACT DETAILS
+  const contacts = [];
+
+  if (cardData.email) {
+    contacts.push(["✉", cardData.email]);
+  }
+
+  if (cardData.phone) {
+    contacts.push(["☎", cardData.phone]);
+  }
+
+  if (cardData.address) {
+    contacts.push(["⌖", cardData.address]);
+  }
+
+  if (cardData.website) {
+    contacts.push([
+      "↗",
+      formatWebsite(cardData.website)
+    ]);
+  }
+
+  // CUSTOM DETAILS
+  cardData.custom.forEach((field) => {
+
+    if (field.label && field.value) {
+
+      contacts.push([
+        "•",
+        `${field.label}: ${field.value}`
+      ]);
+
+    }
+
+  });
+
+  const contactContainer = $("previewContacts");
+
+  contactContainer.innerHTML = "";
+
+  if (!contacts.length) {
+
+    [
+      ["✉", "hello@example.com"],
+      ["☎", "+91 98765 43210"],
+      ["⌖", "Hyderabad, India"]
+    ].forEach(([icon, text]) => {
+      contacts.push([icon, text]);
+    });
+
+  }
+
+  contacts.forEach(([icon, text]) => {
+
+    const row = document.createElement("p");
+
+    const symbol = document.createElement("span");
+
+    symbol.className = "contact-icon";
+    symbol.textContent = icon;
+
+    const value = document.createElement("span");
+
+    value.textContent = text;
+
+    row.append(symbol, value);
+
+    contactContainer.appendChild(row);
+
+  });
+
+  // QR CODE
+  $("qrWrap").style.display =
+    settings.qr === "show" ? "flex" : "none";
+
+  generateQRCode();
+
+}
+
+// GENERATE QR CODE
+function generateQRCode() {
+
+  const container = $("qrcode");
+
+  container.innerHTML = "";
+
+  if (
+    settings.qr !== "show" ||
+    typeof QRCode === "undefined"
+  ) {
+    return;
+  }
+
+  const vcard = [
+
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `FN:${cardData.name || "Harshith Varma"}`,
+    `ORG:${cardData.company || ""}`,
+    `TITLE:${cardData.title || ""}`,
+    `EMAIL:${cardData.email || ""}`,
+    `TEL:${cardData.phone || ""}`,
+    `ADR:;;${cardData.address || ""};;;;`,
+    `URL:${cardData.website || ""}`,
+    "END:VCARD"
+
+  ].join("\n");
+
+  new QRCode(container, {
+
+    text: vcard,
+    width: 54,
+    height: 54,
+
+    colorDark: settings.textColor,
+    colorLight: "#ffffff",
+
+    correctLevel: QRCode.CorrectLevel.M
+
+  });
+
+}
+
+// SUCCESS NOTIFICATION
+function showNotification(message) {
+
+  const notification = document.createElement("div");
+
+  notification.className = "success-notification";
+
+  notification.textContent = message;
+
+  document.body.appendChild(notification);
+
+  setTimeout(() => {
+    notification.remove();
+  }, 2800);
+
+}
+
+// DOWNLOAD BUSINESS CARD
+async function downloadCard() {
+
+  if (typeof html2canvas === "undefined") {
+
+    alert(
+      "The download library did not load. Check your internet connection and refresh."
+    );
+
+    return;
+
+  }
+
+  const button = $("downloadBtn");
+
+  const format = $("format").value;
+
+  const oldText = button.textContent;
+
+  const overlay = document.createElement("div");
+
+  overlay.className = "loading-overlay";
+
+  overlay.innerHTML =
+    '<div class="loading-spinner" aria-label="Preparing download"></div>';
+
+  document.body.appendChild(overlay);
+
+  button.disabled = true;
+
+  button.textContent = "Preparing...";
+
+  try {
+
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    await new Promise((resolve) =>
+      setTimeout(resolve, 150)
+    );
+
+    const canvas = await html2canvas(
+      $("cardPreview"),
+      {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: settings.bgColor,
+        logging: false
+      }
+    );
+
+    const mime =
+      format === "jpg"
+        ? "image/jpeg"
+        : "image/png";
+
+    const dataUrl = canvas.toDataURL(mime, 0.94);
+
+    const link = document.createElement("a");
+
+    link.href = dataUrl;
+
+    link.download =
+      `cardcraft-${(
+        cardData.name || "business-card"
+      )
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")}.${format}`;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    showNotification(
+      "Your business card has been downloaded."
+    );
+
+  } catch (error) {
+
+    console.error("Card export failed:", error);
+
+    alert(
+      "Could not export the card. Please try again."
+    );
+
+  } finally {
+
+    overlay.remove();
+
+    button.disabled = false;
+
+    button.textContent = oldText;
+
+  }
+
 }
