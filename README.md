@@ -1,5 +1,5 @@
 
-# ✦ CardCraft Pro
+# ✦ Linkfolio Pro
 
 ### Design. Customise. Connect.
 
@@ -195,7 +195,7 @@ Every bit of support is appreciated!
 ---
 
 <p align="center">
-  <b>CardCraft Pro</b><br>
+  <b>Linkfolio Pro</b><br>
   Create your identity. Make your first impression count.
   <br><br>
   Made with ❤️ by <b>Harshith Varma</b>
