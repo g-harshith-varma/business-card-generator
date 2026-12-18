@@ -1,91 +1,197 @@
+
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title> Business Card Generator </title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;600&family=Lora&family=Montserrat:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-    />
-    <link rel="stylesheet" href="styles.css" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div class="app-title">
-      <h1>Card<span>Craft</span> Pro</h1>
-      <p>Create Professional Business Cards within Minutes</p>
-    </div>
-    <div class="app-container">
-      <div class="input-section">
-        <form id="cardForm">
-          <div class="form-group">
-            <input type="text" id="name" required aria-label="Full name" />
-            <label for="name">Full Name</label>
-          </div>
-          <div class="form-group">
-            <input type="text" id="title" required aria-label="Job title" />
-            <label for="title">Job Title</label>
-          </div>
-          <div class="form-group">
-            <input
-              type="text"
-              id="company"
-              required
-              aria-label="Company name"
-            />
-            <label for="company">Company</label>
-          </div>
-          <div class="form-group">
-            <input
-              type="email"
-              id="email"
-              required
-              aria-label="Email address"
-            />
-            <label for="email">Email</label>
-          </div>
-          <div class="form-group">
-            <input type="tel" id="phone" required aria-label="Phone number" />
-            <label for="phone">Phone</label>
-          </div>
-          <div class="form-group">
-            <input type="text" id="address" aria-label="Address" />
-            <label for="address">Address</label>
-          </div>
-          <div class="form-group">
-            <input type="url" id="website" aria-label="Website" />
-            <label for="website">Website</label>
-          </div>
-          <div class="logo-upload">
-            <label for="logo">
-              <div class="upload-area" id="dropZone">
-                <i class="fas fa-cloud-upload-alt"></i>
-                <span>Drop your logo here or click to upload</span>
-              </div>
-            </label>
-            <input type="file" id="logo" accept="image/*" hidden />
-          </div>
-          <button type="button" id="addField">Add Custom Field</button>
-          <div id="customFields"></div>
-        </form>
-      </div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>CardCraft Pro | Business Card Studio by Harshith Varma</title>
 
-      <div class="preview-section">
-        <div class="preview-container">
-          <div id="cardPreview" class="template-minimalist"></div>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="CardCraft Pro home">
+      CardCraft<span>Pro</span><i>.</i>
+    </a>
+    <span class="header-note">BUSINESS CARD STUDIO</span>
+  </header>
+
+  <main class="page-shell">
+
+    <section class="hero">
+      <p class="eyebrow">MAKE YOUR FIRST IMPRESSION COUNT</p>
+      <h1>Your identity.<br><span>Your business card.</span></h1>
+      <p class="hero-copy">
+        Create a professional business card in minutes.
+        Add your details, customise the design and download it instantly.
+      </p>
+    </section>
+
+    <div class="workspace">
+
+      <!-- DETAILS SECTION -->
+      <section class="panel editor-panel">
+
+        <div class="panel-heading">
+          <div>
+            <span class="step-label">01 / YOUR DETAILS</span>
+            <h2>Build your card</h2>
+            <p>Start with the information you want to share.</p>
+          </div>
         </div>
-        <div class="customization-panel">
-          <div class="template-selection">
-            <label for="template">Card Style</label>
-            <select id="template" aria-label="Select template">
+
+        <form id="cardForm" autocomplete="on">
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="name">Full name</label>
+              <input id="name" type="text" placeholder="Harshith Varma" required>
+            </div>
+
+            <div class="form-group">
+              <label for="title">Job title</label>
+              <input id="title" type="text" placeholder="Business Student / Creator">
+            </div>
+
+            <div class="form-group">
+              <label for="company">Company</label>
+              <input id="company" type="text" placeholder="Company or organisation">
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input id="email" type="email" placeholder="you@example.com">
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone number</label>
+              <input id="phone" type="tel" placeholder="+91 98765 43210">
+            </div>
+
+            <div class="form-group">
+              <label for="address">Location</label>
+              <input id="address" type="text" placeholder="Hyderabad, India">
+            </div>
+
+            <div class="form-group full-width">
+              <label for="website">Website / Portfolio</label>
+              <input id="website" type="url" placeholder="https://yourwebsite.com">
+            </div>
+
+          </div>
+
+          <!-- LOGO UPLOAD -->
+          <div class="form-group upload-group">
+            <label>Company logo</label>
+
+            <label class="upload-area" id="dropZone" for="logo">
+              <span class="upload-symbol">↑</span>
+              <span>
+                <strong>Upload a logo</strong>
+                <small id="logoHint">Drop an image here or browse your files</small>
+              </span>
+            </label>
+
+            <input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+
+            <button type="button" class="quiet-button" id="removeLogo">
+              Remove logo
+            </button>
+          </div>
+
+          <div class="section-rule"></div>
+
+          <!-- CUSTOM FIELDS -->
+          <div class="subheading">
+            <div>
+              <span class="step-label">OPTIONAL</span>
+              <h3>Custom information</h3>
+              <p>Add LinkedIn, Instagram or another detail.</p>
+            </div>
+          </div>
+
+          <div id="customFields"></div>
+
+          <button type="button" class="secondary-button" id="addField">
+            ＋ Add custom field
+          </button>
+
+        </form>
+      </section>
+
+      <!-- PREVIEW SECTION -->
+      <section class="panel preview-panel">
+
+        <div class="panel-heading preview-heading">
+          <div>
+            <span class="step-label">02 / YOUR DESIGN</span>
+            <h2>Live preview</h2>
+            <p>Your card updates as you make changes.</p>
+          </div>
+
+          <span class="live-indicator">● LIVE</span>
+        </div>
+
+        <div class="preview-stage">
+
+          <article id="cardPreview" class="business-card template-minimalist" aria-label="Business card preview">
+
+            <div class="card-topline">
+
+              <div class="card-logo" id="previewLogo">
+                <span>LOGO</span>
+              </div>
+
+              <div class="card-company" id="previewCompany">
+                YOUR COMPANY
+              </div>
+
+            </div>
+
+            <div class="card-main">
+
+              <div class="identity">
+                <h2 id="previewName">Harshith Varma</h2>
+                <p id="previewTitle">Your professional title</p>
+              </div>
+
+              <div class="card-bottom">
+
+                <div class="contact-list" id="previewContacts">
+                  <p><span class="contact-icon">✉</span><span>hello@example.com</span></p>
+                  <p><span class="contact-icon">☎</span><span>+91 98765 43210</span></p>
+                  <p><span class="contact-icon">⌖</span><span>Hyderabad, India</span></p>
+                  <p><span class="contact-icon">↗</span><span>yourwebsite.com</span></p>
+                </div>
+
+                <div class="qr-wrap" id="qrWrap">
+                  <div id="qrcode"></div>
+                  <small>SCAN TO CONNECT</small>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="card-decoration"></div>
+
+          </article>
+        </div>
+
+        <!-- DESIGN CUSTOMISATION -->
+        <div class="design-controls">
+
+          <div class="control-group">
+            <label for="template">Card style</label>
+            <select id="template">
               <option value="minimalist">Minimalist</option>
               <option value="corporate">Corporate</option>
               <option value="creative">Creative</option>
@@ -97,108 +203,115 @@
             </select>
           </div>
 
-          <div class="font-selection">
+          <div class="control-group">
             <label for="font">Typography</label>
-            <select id="font" aria-label="Select font">
-              <option value="Roboto">Roboto (Modern)</option>
-              <option value="Open Sans">Open Sans (Clean)</option>
-              <option value="Lora">Lora (Elegant)</option>
-              <option value="Montserrat">Montserrat (Professional)</option>
-              <option value="Playfair Display">Playfair (Classic)</option>
-              <option value="Poppins">Poppins (Contemporary)</option>
-              <option value="Times New Roman">
-                Times New Roman (Traditional)
-              </option>
+            <select id="font">
+              <option value="DM Sans">DM Sans</option>
+              <option value="Roboto">Roboto</option>
+              <option value="Open Sans">Open Sans</option>
+              <option value="Montserrat">Montserrat</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Poppins">Poppins</option>
+              <option value="Georgia">Georgia</option>
             </select>
           </div>
-          <div class="color-scheme-presets">
-            <button
-              class="color-preset hover-lift"
-              onclick="applyColorScheme('professional')"
-              style="background: linear-gradient(45deg, #ffffff, #007bff)"
-            ></button>
-            <button
-              class="color-preset hover-lift"
-              onclick="applyColorScheme('creative')"
-              style="background: linear-gradient(45deg, #2c3e50, #e74c3c)"
-            ></button>
-            <button
-              class="color-preset hover-lift"
-              onclick="applyColorScheme('elegant')"
-              style="background: linear-gradient(45deg, #f8f9fa, gold)"
-            ></button>
-            <button
-              class="color-preset hover-lift"
-              onclick="applyColorScheme('modern')"
-              style="background: linear-gradient(45deg, #000000, #00ff00)"
-            ></button>
+
+          <!-- COLOUR PRESETS -->
+          <div class="control-group full-width">
+            <label>Colour presets</label>
+
+            <div class="preset-row">
+              <button type="button" class="preset preset-professional" data-preset="professional" aria-label="Professional blue"></button>
+              <button type="button" class="preset preset-creative" data-preset="creative" aria-label="Creative dark red"></button>
+              <button type="button" class="preset preset-elegant" data-preset="elegant" aria-label="Elegant gold"></button>
+              <button type="button" class="preset preset-modern" data-preset="modern" aria-label="Modern black"></button>
+            </div>
           </div>
-          <div class="color-pickers">
-            <input
-              type="color"
-              id="bgColor"
-              value="#ffffff"
-              aria-label="Background color"
-            />
-            <input
-              type="color"
-              id="textColor"
-              value="#000000"
-              aria-label="Text color"
-            />
-            <input
-              type="color"
-              id="accentColor"
-              value="#007bff"
-              aria-label="Accent color"
-            />
+
+          <div class="control-group">
+            <label for="bgColor">Background</label>
+            <input type="color" id="bgColor" value="#ffffff">
           </div>
-          <div class="logo-position">
-            <button type="button" data-position="left" aria-label="Logo left">
-              <i class="fas fa-align-left"></i>
-            </button>
-            <button
-              type="button"
-              data-position="center"
-              aria-label="Logo center"
-            >
-              <i class="fas fa-align-center"></i>
-            </button>
-            <button type="button" data-position="right" aria-label="Logo right">
-              <i class="fas fa-align-right"></i>
-            </button>
+
+          <div class="control-group">
+            <label for="textColor">Text</label>
+            <input type="color" id="textColor" value="#172033">
           </div>
+
+          <div class="control-group">
+            <label for="accentColor">Accent</label>
+            <input type="color" id="accentColor" value="#2563eb">
+          </div>
+
+          <!-- LOGO ALIGNMENT -->
+          <div class="control-group full-width">
+            <label>Logo alignment</label>
+
+            <div class="alignment-row">
+              <button type="button" data-position="left" class="position-btn active">Left</button>
+              <button type="button" data-position="center" class="position-btn">Center</button>
+              <button type="button" data-position="right" class="position-btn">Right</button>
+            </div>
+          </div>
+
+          <div class="control-group full-width">
+            <label for="qrToggle">Contact QR code</label>
+            <select id="qrToggle">
+              <option value="show">Show QR code</option>
+              <option value="hide">Hide QR code</option>
+            </select>
+          </div>
+
         </div>
+
+        <!-- DOWNLOAD -->
         <div class="download-panel">
-          <select id="format" aria-label="Download format">
-            <option value="png">PNG (High Quality)</option>
-            <option value="jpg">JPG (Smaller Size)</option>
-          </select>
-          <button id="downloadBtn" class="download-button">
-            <i class="fas fa-download"></i> Download
+
+          <div class="control-group">
+            <label for="format">Export format</label>
+            <select id="format">
+              <option value="png">PNG · High quality</option>
+              <option value="jpg">JPG · Smaller file</option>
+            </select>
+          </div>
+
+          <button type="button" id="downloadBtn" class="download-button">
+            ↓ Download business card
           </button>
+
         </div>
-      </div>
+
+        <p class="privacy-note">
+          Your card details stay in this browser. No account required.
+        </p>
+
+      </section>
+
     </div>
-    <footer class="footer">
-      <div class="footer-content">
-        <div class="footer-links">
-          <a href="#" title="About">About CardCraft</a>
-          <a href="#" title="Privacy">Privacy Policy</a>
-          <a href="#" title="Terms">Terms of Use</a>
-        </div>
-        <div class="footer-social">
-          <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
-          <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
-          <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
-        </div>
-      </div>
-      <div class="footer-credits">
-        Made by <span> Harshith Varma! </span>
-      </div>
-    </footer>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="script.js"></script>
-  </body>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+
+    <div>
+      <a class="brand footer-brand" href="#">
+        CardCraft<span>Pro</span><i>.</i>
+      </a>
+      <p>A simple way to make a memorable first impression.</p>
+    </div>
+
+    <div class="footer-credit">
+      Designed & built by <strong>Harshith Varma</strong>
+    </div>
+
+  </footer>
+
+  <!-- EXTERNAL LIBRARIES -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- YOUR JAVASCRIPT -->
+  <script src="script.js"></script>
+
+</body>
 </html>
