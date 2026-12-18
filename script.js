@@ -1,8 +1,8 @@
 
 const $ = (id) => document.getElementById(id);
 
-const STORAGE_DATA = "cardcraftHarshithData";
-const STORAGE_SETTINGS = "cardcraftHarshithSettings";
+const STORAGE_DATA = "LinkFolioHarshithData";
+const STORAGE_SETTINGS = "LinkFolioHarshithSettings";
 
 const defaultData = {
   name: "Harshith Varma",
@@ -59,7 +59,7 @@ function loadSavedData() {
     }
 
   } catch (error) {
-    console.warn("Saved CardCraft data could not be read.", error);
+    console.warn("Saved LinkFolio data could not be read.", error);
   }
 }
 
